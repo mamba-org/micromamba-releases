@@ -5,3 +5,7 @@ dependencies:
   - python
   - requests
   - rich
+  # ad-hoc `codesign` and its `codesign_allocate` to re-sign the relocated
+  # osx-arm64 binary on Linux
+  - sigtool
+  - cctools_osx-arm64
