@@ -219,8 +219,9 @@ def get_micromamba(version, use_default_version, force=False):
         with open(outdir / f"micromamba-{dplat}", "rb") as f:
             sha256.update(f.read())
 
+        # checksum of the archive itself (verified against anaconda.org above)
         with open(outdir / f"micromamba-{dplat}{ext}.sha256", "w") as f:
-            f.write(sha256.hexdigest())
+            f.write(dlsum)
 
         print(sha256.hexdigest())
         shafile = outfile.with_suffix(".sha256")
