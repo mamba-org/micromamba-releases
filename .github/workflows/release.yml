@@ -5,11 +5,6 @@ on:
       version:
         description: 'Version to fetch, optional and defaults to latest'
         required: false
-      force:
-        description: 'Regenerate the release assets even if the tag already exists'
-        type: boolean
-        required: false
-        default: false
 
   schedule:
     - cron: 0 */6 * * *
@@ -29,7 +24,7 @@ jobs:
       id: fetch-release
       run: |
         python -m pip install packaging
-        python fetch_release.py ${{ github.event.inputs.version }} ${{ github.event.inputs.force == 'true' && '--force' || '' }}
+        python fetch_release.py ${{ github.event.inputs.version }}
 
     - name: Release
       uses: softprops/action-gh-release@v2
@@ -44,5 +39,3 @@ jobs:
         tag_name: ${{ steps.fetch-release.outputs.MICROMAMBA_VERSION }}
         files: |
           releases/*
-        # Replace the assets of an existing release when regenerating it (force input).
-        overwrite_files: true
