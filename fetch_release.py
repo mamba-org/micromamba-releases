@@ -1,4 +1,3 @@
-import argparse
 import os
 import re
 import json
@@ -8,6 +7,7 @@ import rich
 from pathlib import Path
 import hashlib
 import subprocess
+import sys
 
 from packaging.version import Version
 
@@ -118,7 +118,7 @@ def set_output(name, value):
             print(f"{name}={value}\n", file=fh)
 
 
-def get_micromamba(version, use_default_version, force=False):
+def get_micromamba(version, use_default_version):
     url = f"https://api.anaconda.org/release/conda-forge/micromamba/{version}"
     existing_tags = get_all_tags_github()
     print("Getting Anaconda.org API")
@@ -150,12 +150,9 @@ def get_micromamba(version, use_default_version, force=False):
 
     print(f"Existing versions: {existing_tags}")
     if f"{version}-{build}" in existing_tags:
-        if force:
-            print("Tag already exists, regenerating its assets (--force)")
-        else:
-            print("Tag already exists, skipping")
-            set_output("MICROMAMBA_NEW_VERSION", "false")
-            return
+        print("Tag already exists, skipping")
+        set_output("MICROMAMBA_NEW_VERSION", "false")
+        return
 
     for d in rj["distributions"]:
         build_number = d["attrs"]["build_number"]
@@ -242,17 +239,7 @@ def get_micromamba(version, use_default_version, force=False):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        "version", nargs="?", help="version to fetch, defaults to the latest stable"
-    )
-    parser.add_argument(
-        "--force",
-        action="store_true",
-        help="regenerate the release even if its tag already exists",
-    )
-    args = parser.parse_args()
-    if args.version:
-        get_micromamba(args.version, False, args.force)
+    if len(sys.argv) > 1:
+        get_micromamba(sys.argv[1], False)
     else:
-        get_micromamba("latest", True, args.force)
+        get_micromamba("latest", True)
