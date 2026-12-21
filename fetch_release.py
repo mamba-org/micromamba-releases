@@ -23,6 +23,10 @@ cache = {}
 # only root can create instead.
 UNRELOCATED_PREFIX = "/opt/micromamba-unrelocated-prefix"
 
+# Placeholders under these directories already point to a location that only
+# root can create, so they are left alone.
+ROOT_OWNED_PREFIXES = ("/usr/", "/opt/")
+
 known_subdirs = {
     "linux-64",
     "linux-ppc64le",
@@ -66,7 +70,8 @@ def binary_replace(data, search, replacement):
 
 def relocate_binary(extract_dir, binary, dplat):
     """Rewrite the prefix placeholder recorded for `binary` in the package's
-    info/paths.json to UNRELOCATED_PREFIX."""
+    info/paths.json to UNRELOCATED_PREFIX, unless it is already under one of
+    ROOT_OWNED_PREFIXES."""
     relpath = binary.relative_to(extract_dir).as_posix()
     with open(extract_dir / "info" / "paths.json") as f:
         paths = json.load(f)["paths"]
@@ -74,6 +79,9 @@ def relocate_binary(extract_dir, binary, dplat):
     placeholder = entry.get("prefix_placeholder")
     if placeholder is None:
         print(f"{relpath}: no prefix placeholder recorded")
+        return
+    if placeholder.startswith(ROOT_OWNED_PREFIXES):
+        print(f"{relpath}: keeping root-owned placeholder {placeholder}")
         return
 
     search = placeholder.encode()
