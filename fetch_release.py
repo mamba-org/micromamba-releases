@@ -24,8 +24,10 @@ cache = {}
 UNRELOCATED_PREFIX = "/opt/micromamba-unrelocated-prefix"
 
 # Placeholders under these directories already point to a location that only
-# root can create, so they are left alone.
-ROOT_OWNED_PREFIXES = ("/usr/", "/opt/")
+# root can create, so they are left alone. conda-forge builds in /conda-bld on
+# Linux and /Library/conda-bld on macOS (conda-forge/conda-smithy#2822), and
+# before that in /opt/conda-bld.
+ROOT_OWNED_PREFIXES = ("/usr/", "/opt/", "/conda-bld/", "/Library/conda-bld/")
 
 known_subdirs = {
     "linux-64",
